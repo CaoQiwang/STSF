@@ -1,0 +1,31 @@
+--- a/models/GTRiTransformer.py
++++ b/models/GTRiTransformer.py
+@@ -1,9 +1,9 @@
+ import torch
+ import torch.nn as nn
+ import torch.nn.functional as F
+-from layers.Transformer_EncDec import Encoder, EncoderLayer
+-from layers.SelfAttention_Family import FullAttention, AttentionLayer
+-from layers.Embed import DataEmbedding_inverted
++from ..layers.Transformer_EncDec import Encoder, EncoderLayer
++from ..layers.SelfAttention_Family import FullAttention, AttentionLayer
++from ..layers.Embed import DataEmbedding_inverted
+ import numpy as np
+ 
+ 
+--- a/layers/SelfAttention_Family.py
++++ b/layers/SelfAttention_Family.py
+@@ -2,12 +2,11 @@
+ import torch.nn as nn
+ import torch.nn.functional as F
+ 
+-import matplotlib.pyplot as plt
+ 
+ import numpy as np
+ import math
+ from math import sqrt
+-from utils.masking import TriangularCausalMask, ProbMask
++from ..utils.masking import TriangularCausalMask, ProbMask
+ import os
+ 
+ 

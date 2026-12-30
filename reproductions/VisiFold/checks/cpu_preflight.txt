@@ -1,0 +1,57 @@
+Server CPU only 3.12.16 2.3.5 2.11.0+cu129
+{
+  "version": "cc035f7e803ca793b132bec3a834e8e2b39a9f99",
+  "verified_files": [
+    "LICENSE",
+    "README.md",
+    "lib/data_prepare.py",
+    "lib/metrics.py",
+    "lib/utils.py",
+    "model/.gitignore",
+    "model/VisiFold.py",
+    "model/config.yaml",
+    "requirements.txt",
+    "train.py",
+    "train_main_exp.sh"
+  ],
+  "PEMS04": {
+    "shape": [
+      16992,
+      307,
+      3
+    ],
+    "flow_equal": true,
+    "all_features_float32_equal": true,
+    "cuts": [
+      0,
+      10195,
+      13593,
+      16992
+    ],
+    "strict": 22,
+    "distinct": 289
+  },
+  "PEMS08": {
+    "shape": [
+      17856,
+      170,
+      3
+    ],
+    "flow_equal": true,
+    "all_features_float32_equal": true,
+    "cuts": [
+      0,
+      10713,
+      14284,
+      17856
+    ],
+    "strict": 29,
+    "distinct": 147
+  }
+}
+PEMS08 24 OK 1552888 params; strict 29 trajectories 147 official file compared: False
+PEMS08 36 OK 1565572 params; strict 29 trajectories 147 official file compared: False
+PEMS08 48 OK 2188784 params; strict 29 trajectories 147 official file compared: False
+PEMS04 24 OK 2171416 params; strict 22 trajectories 289 official file compared: False
+PEMS04 36 OK 2184484 params; strict 22 trajectories 289 official file compared: False
+PEMS04 48 OK 2197552 params; strict 22 trajectories 289 official file compared: False

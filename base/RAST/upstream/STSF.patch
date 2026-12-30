@@ -1,0 +1,77 @@
+--- a/rast_arch.py
++++ b/rast_arch.py
+@@ -5,14 +5,17 @@
+ import numpy as np
+ import os
+ import traceback
+-from .blocks.RetrievalStore import *
+-from .blocks.utils import load_pretrained_stgnn
++# STSF: the full, non-pretrained path has no third-party backbone dependency.
++def default_store(*args, **kwargs):
++    from .blocks.RetrievalStore import RetrievalStore
++    return RetrievalStore(*args, **kwargs)
+ from .blocks.MLP import MultiLayerPerceptron
+ from collections import deque
+ 
+ class RAST(nn.Module):
+     def __init__(self, **model_args):
+         super().__init__()
++        self.store_factory = model_args.get("store_factory", default_store)
+         self.num_nodes = model_args['num_nodes'] 
+         self.input_dim = model_args['input_dim']
+         self.output_dim = model_args['output_dim']
+@@ -42,20 +45,8 @@
+         self.database_path = model_args.get('database_path', './database')
+ 
+         if self.pre_train_path is not None and self.pre_train_model_name != '':
+-            try:
+-                self.backbone = load_pretrained_stgnn(
+-                    pretrain_path=self.pre_train_path, 
+-                    model_name=self.pre_train_model_name,
+-                )
+-                self.backbone.eval()
+-                for param in self.backbone.parameters():
+-                    param.requires_grad = False
+-                print(f"Loaded pre-trained {self.pre_train_model_name} from {self.pre_train_path}")
+-            except Exception as e:
+-                print(f"Error loading pre-trained model: {e}")
+-                print("Using default backbone")
+-        else:
+-            self.backbone = None
++            raise ValueError("This STSF extract only includes the MLP configuration")
++        self.backbone = None
+ 
+         self.mlp_predictor = MultiLayerPerceptron(
+             input_dim=self.retrieval_dim + self.query_dim,
+@@ -72,7 +63,7 @@
+         # Calculate expected dataset size for optimization
+         expected_dataset_size = max(5000, self.num_nodes * 50)
+         
+-        self.retrieval_store = RetrievalStore(
++        self.retrieval_store = self.store_factory(
+             self.retrieval_dim, 
+             doc_dir=self.database_path,
+             max_files=10,
+@@ -267,6 +258,9 @@
+     def spatial_retriever(self, query: torch.Tensor, history_data: torch.Tensor, node_embed: torch.Tensor) -> torch.Tensor:
+         return self._retrieve_tensors(query, history_data, node_embed, temporal=False)
+     
++    def _attention(self, q, k, v, final=False):
++        return self.attn(q, k, v)[0]
++
+     def forward(self, history_data: torch.Tensor, future_data: torch.Tensor, 
+                batch_seen: int, epoch: int, train: bool, **kwargs) -> dict:
+         B, L, N, D = history_data.shape
+@@ -334,9 +328,9 @@
+             return {'prediction': output}
+ 
+         query_retrieval = self.query_retrieval_proj(query_embed)
+-        temporal_retrieval = self.attn(query_retrieval, temporal_retrieval, temporal_retrieval)[0]
+-        spatial_retrieval = self.attn(query_retrieval, spatial_retrieval, spatial_retrieval)[0]
+-        retrieval_embed = self.attn(query_retrieval, temporal_retrieval, spatial_retrieval)[0]
++        temporal_retrieval = self._attention(query_retrieval, temporal_retrieval, temporal_retrieval)
++        spatial_retrieval = self._attention(query_retrieval, spatial_retrieval, spatial_retrieval)
++        retrieval_embed = self._attention(query_retrieval, temporal_retrieval, spatial_retrieval, final=True)
+ 
+         if self.output_type == "without_retrieval_embedding":
+             retrieval_embed = torch.zeros_like(retrieval_embed)

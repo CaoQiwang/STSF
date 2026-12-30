@@ -1,0 +1,50 @@
+{
+  "version": "cc035f7e803ca793b132bec3a834e8e2b39a9f99",
+  "verified_files": [
+    "LICENSE",
+    "README.md",
+    "lib/data_prepare.py",
+    "lib/metrics.py",
+    "lib/utils.py",
+    "model/.gitignore",
+    "model/VisiFold.py",
+    "model/config.yaml",
+    "requirements.txt",
+    "train.py",
+    "train_main_exp.sh"
+  ],
+  "PEMS04": {
+    "shape": [
+      16992,
+      307,
+      3
+    ],
+    "flow_equal": true,
+    "all_features_float32_equal": true,
+    "cuts": [
+      0,
+      10195,
+      13593,
+      16992
+    ],
+    "strict": 22,
+    "distinct": 289
+  },
+  "PEMS08": {
+    "shape": [
+      17856,
+      170,
+      3
+    ],
+    "flow_equal": true,
+    "all_features_float32_equal": true,
+    "cuts": [
+      0,
+      10713,
+      14284,
+      17856
+    ],
+    "strict": 29,
+    "distinct": 147
+  }
+}
